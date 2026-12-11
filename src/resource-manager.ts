@@ -31,6 +31,8 @@ export interface ResourceResult {
 export interface OctopusResource {
   id: string;
   name: string;
+  /** Operator-controlled declaration, never supplied by a mission or curator. */
+  costPolicy?: "verified-free" | "metered" | "unknown";
   status(): Promise<ResourceStatus>;
   execute(request: ResourceRequest): Promise<ResourceResult>;
 }
@@ -73,7 +75,7 @@ export class ResourceManager {
     const policy: PolicyCheckResult = this.policy.check({
       resourceId: request.resourceId,
       missionId: request.missionId,
-      estimatedCost: request.estimatedCost,
+      estimatedCost: resource.costPolicy === "verified-free" && (!request.estimatedCost || request.estimatedCost === "free") ? "free" : "unknown-or-metered",
       sensitive: request.sensitive,
     });
 
